@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Album Values</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #090b10;
+  color: #f5f5f7;
+  font-family: Arial, sans-serif;
+  padding: 22px;
+}
+header { margin-bottom: 30px; }
+.logo { color: #a78bfa; font-size: 14px; font-weight: bold; }
+h1 { font-size: 30px; margin: 8px 0; }
+.subtitle { color: #9296a5; }
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.card {
+  background: #151923;
+  border: 1px solid #292f3c;
+  border-radius: 16px;
+  padding: 17px;
+}
+.card p { color: #9296a5; margin: 0 0 12px; font-size: 13px; }
+.card h2 { margin: 0; font-size: 25px; }
+section { margin-top: 28px; }
+h3 { font-size: 19px; }
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 17px;
+  background: #8b5cf6;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+input, select {
+  width: 100%;
+  margin: 8px 0;
+  padding: 13px;
+  background: #151923;
+  color: white;
+  border: 1px solid #343b4a;
+  border-radius: 10px;
+}
+.item {
+  background: #151923;
+  padding: 15px;
+  border-radius: 12px;
+  margin-top: 12px;
+  border: 1px solid #292f3c;
+}
+.item small { color: #a78bfa; }
+.empty { color: #9296a5; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✦ ALBUM VALUES</div>
+  <h1>Your collection.</h1>
+  <div class="subtitle">Every collectible has a story.</div>
+</header>
+
+<div class="stats">
+  <div class="card">
+    <p>COLLECTION VALUE</p>
+    <h2 id="total">$0.00</h2>
+  </div>
+  <div class="card">
+    <p>ITEMS COLLECTED</p>
+    <h2 id="count">0</h2>
+  </div>
+</div>
+
+<section>
+  <h3>＋ Add to your album</h3>
+  <input id="name" placeholder="Item name (e.g. Funko Pop Spider-Man)">
+  <select id="category">
+    <option>LEGO</option>
+    <option>Trading Cards</option>
+    <option>Funko Pops</option>
+    <option>Shoes</option>
+    <option>Shirts</option>
+    <option>Shorts</option>
+    <option>Coats</option>
+    <option>Sweaters</option>
+    <option>Other Collectibles</option>
+  </select>
+  <input id="price" type="number" min="0" step="0.01" placeholder="Estimated value in USD">
+  <button onclick="addItem()">Add item to album</button>
+</section>
+
+<section>
+  <h3>My album</h3>
+  <div id="items"><p class="empty">Your collection is waiting for its first item!</p></div>
+</section>
+
+<script>
+let collection = [];
+
+function addItem() {
+  const name = document.getElementById("name").value.trim();
+  const category = document.getElementById("category").value;
+  const price = Number(document.getElementById("price").value);
+
+  if (!name || document.getElementById("price").value === "" || !Number.isFinite(price) || price < 0) {
+    alert("Please enter an item name and a valid value.");
+    return;
+  }
+
+  collection.push({name, category, price});
+  document.getElementById("name").value = "";
+  document.getElementById("price").value = "";
+  updateAlbum();
+}
+
+function updateAlbum() {
+  document.getElementById("count").textContent = collection.length;
+  document.getElementById("total").textContent =
+    "$" + collection.reduce((sum, item) => sum + item.price, 0).toFixed(2);
+
+  document.getElementById("items").innerHTML = collection.map(item => `
+    <div class="item">
+      <strong>${escapeHTML(item.name)}</strong><br>
+      <small>${escapeHTML(item.category)}</small>
+      <p>$${item.price.toFixed(2)}</p>
+    </div>
+  `).join("");
+}
+
+function escapeHTML(value) {
+  return value.replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+</script>
+</body>
+</html>
